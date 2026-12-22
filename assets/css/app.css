@@ -1,0 +1,172 @@
+
+    :root {
+      --bg-base: #07070a;
+      --bg-surface: #0f1016;
+      --bg-card: #14161f;
+      --gold-100: #fff3c4;
+      --gold-300: #f3d06b;
+      --gold-500: #d4af37;
+      --gold-700: #9a7719;
+      --border-gold: rgba(212, 175, 55, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: #f5f5f7;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .heading-bold {
+      font-weight: 800;
+    }
+
+    /* Gold gradients & text */
+    .gold-text {
+      background: linear-gradient(135deg, #fff3c4 0%, #f3d06b 40%, #d4af37 75%, #aa8220 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #f3d06b 0%, #d4af37 55%, #b38718 100%);
+      color: #09090d;
+      font-weight: 800;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
+    }
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px rgba(212, 175, 55, 0.4);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .gold-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .card-surface {
+      background: linear-gradient(180deg, rgba(22, 24, 34, 0.92) 0%, rgba(13, 14, 20, 0.96) 100%);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Torii Empty State Pulse */
+    @keyframes toriiGlow {
+      0%, 100% {
+        text-shadow: 0 0 12px rgba(212, 175, 55, 0.35), 0 0 28px rgba(212, 175, 55, 0.15);
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 22px rgba(243, 208, 107, 0.65), 0 0 45px rgba(212, 175, 55, 0.3);
+        transform: scale(1.04);
+      }
+    }
+    .torii-pulse {
+      animation: toriiGlow 3s ease-in-out infinite;
+    }
+
+    /* NovaPackageCard Fixed Golden Animation */
+    @keyframes novaPulse {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(212, 175, 55, 0.25), inset 0 0 14px rgba(212, 175, 55, 0.1);
+        border-color: rgba(243, 208, 107, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 34px rgba(243, 208, 107, 0.52), inset 0 0 24px rgba(212, 175, 55, 0.2);
+        border-color: rgba(255, 243, 196, 0.9);
+      }
+    }
+    @keyframes novaSheen {
+      0% {
+        transform: translateX(140%) skewX(-22deg);
+      }
+      45%, 100% {
+        transform: translateX(-180%) skewX(-22deg);
+      }
+    }
+    .nova-package-card {
+      position: relative;
+      overflow: hidden;
+      animation: novaPulse 2.8s ease-in-out infinite;
+    }
+    .nova-package-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 196, 0.16), transparent);
+      animation: novaSheen 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* IntroSplash Animations */
+    @keyframes splashFadeIn {
+      0% { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .splash-animate {
+      animation: splashFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.6);
+    }
+    /* Refined visual layer */
+    .gold-text { background: none; -webkit-text-fill-color: #e8d9a8; color: #e8d9a8; }
+    .gold-btn, .gold-btn:hover:not(:disabled) { background: #c9a646; box-shadow: none; transform: none; font-weight: 700; }
+    .gold-btn:hover:not(:disabled) { background: #d8b85a; }
+    .card-surface { background: #12131a; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 1px 2px rgba(0,0,0,0.4); border-radius: 14px; }
+    .torii-pulse, .nova-package-card { animation: none; }
+    .nova-package-card { border-color: #c9a646; box-shadow: none; }
+    .nova-package-card::after { display: none; }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    #app .rounded-3xl, #modal-root .rounded-3xl { border-radius: 14px; }
+    #app .rounded-2xl, #app .rounded-xl, #modal-root .rounded-xl { border-radius: 8px; }
+    button:focus-visible { outline: 2px solid #c9a646; outline-offset: 2px; }
+    /* Site background: replace the data URL to change the image */
+    html { background: #07070a; }
+    body { background: transparent !important; }
+    body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: -1; pointer-events: none;
+      background: linear-gradient(rgba(5,5,10,0.35), rgba(5,5,10,0.35)), url("/assets/images/wano-background.jpg") center / cover no-repeat; }
+    .card-surface { background: rgba(8,9,16,0.72); border-color: rgba(201,166,70,0.6); }
+  
+
+/* WANO integrated games page — the game UI itself lives in an isolated iframe. */
+.wano-games-page { min-width: 0; }
+.wano-games-frame-wrap { background: #061812; }
+.wano-games-frame {
+  display: block;
+  width: 100%;
+  height: 1120px;
+  min-height: 900px;
+  border: 0;
+  background: #061812;
+}
+@media (max-width: 640px) {
+  .wano-games-frame { height: 1320px; min-height: 1100px; }
+}

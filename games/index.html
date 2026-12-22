@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صالة الألعاب الكلاسيكية — دومينو • ورق • شطرنج</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="/games/assets/css/games.css">
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C9.5 6.2 4 9.2 4 13.4c0 2.5 1.9 4.2 4.1 4.2 1.2 0 2.3-.5 3-1.4-.2 1.8-.9 3.4-2.1 4.8h6c-1.2-1.4-1.9-3-2.1-4.8.7.9 1.8 1.4 3 1.4 2.2 0 4.1-1.7 4.1-4.2C20 9.2 14.5 6.2 12 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">صالة الألعاب الكلاسيكية</h1>
+          <p class="brand-sub">دومينو • ورق • شطرنج احترافي</p>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="اختر اللعبة">
+        <button class="tab-btn active" id="tab-domino" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+            <line x1="6" y1="12" x2="18" y2="12"></line>
+            <circle cx="12" cy="7" r="1.4" fill="currentColor"></circle>
+            <circle cx="9.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="14.5" cy="18.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+          الدومينو
+        </button>
+        <button class="tab-btn" id="tab-cards" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21s-7.5-4.7-9.6-9.1C.8 8.3 2.8 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 4 0 6 3.8 4.4 7.4C19.5 16.3 12 21 12 21z"/>
+          </svg>
+          الورق (8)
+        </button>
+        <button class="tab-btn" id="tab-chess" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 22H5v-2h14v2zM17 10c0-2.5-1.5-4.5-3.6-5.4L14 2h-4l.6 2.6C8.5 5.5 7 7.5 7 10c0 1.4.6 2.7 1.6 3.6L7 19h10l-1.6-5.4c1-.9 1.6-2.2 1.6-3.6z"/>
+          </svg>
+          الشطرنج
+        </button>
+      </nav>
+
+      <div class="actions">
+        <button class="icon-btn" id="btn-online" type="button">أونلاين</button>
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="تبديل الصوت">الصوت: تشغيل</button>
+        <button class="icon-btn" id="btn-rules" type="button">القوانين</button>
+        <button class="icon-btn primary" id="btn-new" type="button">جولة جديدة</button>
+      </div>
+    </header>
+
+    <!-- ===================== -->
+    <!-- DOMINO GAME VIEW      -->
+    <!-- ===================== -->
+    <section class="game-view active" id="view-domino">
+      <div class="hud">
+        <div class="hud-card" id="dom-hud-player">
+          <span class="hud-label">نقاطك (الهدف 100)</span>
+          <span class="hud-value gold" id="dom-score-player">0</span>
+        </div>
+        <div class="hud-card" id="dom-hud-ai">
+          <span class="hud-label">نقاط الخصم</span>
+          <span class="hud-value" id="dom-score-ai">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">كومة السحب</span>
+          <span class="hud-value" id="dom-boneyard-count">14</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">مجموع نقاط يدك</span>
+          <span class="hud-value" id="dom-hand-pips">0</span>
+        </div>
+      </div>
+
+      <div class="table-frame">
+        <!-- AI Hand -->
+        <div>
+          <div class="zone-label">
+            <span class="badge-pill" id="dom-ai-badge">الخصم الذكي</span>
+            <span id="dom-ai-count">7 قطع</span>
+          </div>
+          <div class="domino-ai-hand" id="dom-ai-hand"></div>
+        </div>
+
+        <!-- Status -->
+        <div class="status-banner" id="dom-status">جارٍ توزيع القطع...</div>
+
+        <!-- Redesigned Domino Arena -->
+        <div class="domino-arena">
+          <div class="domino-arena-header">
+            <span class="end-badge" id="dom-left-end-label">الطرف الأيسر: <strong>-</strong></span>
+            <div class="zoom-controls" aria-label="حجم الطاولة">
+              <button class="action-btn compact" id="dom-zoom-out" type="button" title="تصغير">−</button>
+              <span id="dom-zoom-label">100%</span>
+              <button class="action-btn compact" id="dom-zoom-in" type="button" title="تكبير">+</button>
+              <button class="action-btn compact" id="dom-zoom-reset" type="button" title="إعادة ضبط">↺</button>
+            </div>
+            <span class="end-badge" id="dom-right-end-label">الطرف الأيمن: <strong>-</strong></span>
+          </div>
+
+          <div class="domino-viewport">
+            <div class="domino-chain" id="dom-board"></div>
+          </div>
+
+          <div class="domino-controls" id="dom-end-picker" style="display:none;">
+            <button class="action-btn emerald-btn" id="dom-place-left" type="button">ضع على اليسار</button>
+            <button class="action-btn emerald-btn" id="dom-place-right" type="button">ضع على اليمين</button>
+            <button class="action-btn" id="dom-cancel-pick" type="button">إلغاء التحديد</button>
+          </div>
+        </div>
+
+        <!-- Player Tray -->
+        <div class="domino-tray">
+          <div class="zone-label">
+            <span class="badge-pill active-turn" id="dom-player-badge">يدك</span>
+            <div class="domino-controls">
+              <button class="action-btn gold-btn" id="dom-draw-btn" type="button" disabled>اسحب قطعة (14)</button>
+              <button class="action-btn" id="dom-pass-btn" type="button" disabled>تمرير الدور</button>
+            </div>
+          </div>
+          <div class="domino-player-hand" id="dom-player-hand"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== -->
+    <!-- CARD GAME VIEW        -->
+    <!-- ===================== -->
+    <section class="game-view" id="view-cards">
+      <div class="hud">
+        <div class="hud-card" id="card-hud-player">
+          <span class="hud-label">انتصاراتك</span>
+          <span class="hud-value gold" id="card-wins-player">0</span>
+        </div>
+        <div class="hud-card" id="card-hud-ai">
+          <span class="hud-label">انتصارات الخصم</span>
+          <span class="hud-value" id="card-wins-ai">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">كومة السحب</span>
+          <span class="hud-value" id="card-deck-count">37</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">النوع المطلوب</span>
+          <span class="hud-value" id="card-active-suit">-</span>
+        </div>
+      </div>
+
+      <div class="table-frame">
+        <div>
+          <div class="zone-label">
+            <span class="badge-pill" id="card-ai-badge">الخصم الذكي</span>
+            <span id="card-ai-count">7 أوراق</span>
+          </div>
+          <div class="card-hand" id="card-ai-hand"></div>
+        </div>
+
+        <div class="status-banner" id="card-status">اختر ورقة مطابقة للنوع أو الرقم أو العب 8 لتغيير النوع</div>
+
+        <div class="card-center-area">
+          <div class="pile-slot">
+            <div class="card-back pile" id="card-draw-pile" role="button" tabindex="0" aria-label="اسحب ورقة">
+              <span>اسحب</span>
+              <span id="card-pile-num" style="font-size:0.76rem;margin-top:4px;opacity:.92;">37</span>
+            </div>
+            <span class="pile-caption">كومة السحب</span>
+          </div>
+
+          <div class="suit-indicator black" id="card-suit-pill">♠ بستوني</div>
+
+          <div class="pile-slot discard-card-wrap">
+            <div id="card-discard-top"></div>
+            <span class="pile-caption">الورقة العليا</span>
+          </div>
+        </div>
+
+        <div class="domino-tray">
+          <div class="zone-label">
+            <span class="badge-pill active-turn" id="card-player-badge">يدك</span>
+            <div class="domino-controls">
+              <button class="action-btn gold-btn" id="card-draw-btn" type="button">اسحب ورقة</button>
+              <button class="action-btn" id="card-pass-btn" type="button" disabled>تمرير الدور</button>
+            </div>
+          </div>
+          <div class="card-hand" id="card-player-hand"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== -->
+    <!-- CHESS GAME VIEW       -->
+    <!-- ===================== -->
+    <section class="game-view" id="view-chess">
+      <div class="hud">
+        <div class="hud-card" id="chess-hud-white">
+          <span class="hud-label">الأبيض (انتصارات)</span>
+          <span class="hud-value gold" id="chess-wins-white">0</span>
+        </div>
+        <div class="hud-card" id="chess-hud-black">
+          <span class="hud-label">الأسود (انتصارات)</span>
+          <span class="hud-value" id="chess-wins-black">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">الدور الحالي</span>
+          <span class="hud-value" id="chess-turn-label">الأبيض</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">عدد النقلات</span>
+          <span class="hud-value" id="chess-move-count">0</span>
+        </div>
+      </div>
+
+      <div class="table-frame">
+        <div class="chess-layout">
+          <div class="chess-board-stage">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <div class="status-banner" id="chess-status">دور الأبيض: اختر قطعة للبدء</div>
+              <span class="online-pill" id="chess-online-pill"><span class="online-dot"></span><span id="chess-online-pill-text">لعب محلي</span></span>
+            </div>
+            <div class="chess-board-frame" id="chess-2d-wrap">
+              <div class="chess-board" id="chess-board" role="grid" aria-label="رقعة الشطرنج"></div>
+            </div>
+          </div>
+
+          <aside class="chess-side-panel">
+            <div>
+              <p class="panel-section-title">وضع اللعب</p>
+              <div class="mode-switch three-cols">
+                <button class="mode-btn active" id="chess-mode-ai" type="button">الكمبيوتر</button>
+                <button class="mode-btn" id="chess-mode-pvp" type="button">محلي</button>
+                <button class="mode-btn" id="chess-mode-online" type="button">أونلاين</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="panel-section-title">قطع أسرها الأبيض <span class="mat-adv" id="chess-adv-white" style="display:none;">+0</span></p>
+              <div class="captured-box" id="chess-cap-by-white"></div>
+            </div>
+
+            <div>
+              <p class="panel-section-title">قطع أسرها الأسود <span class="mat-adv" id="chess-adv-black" style="display:none;">+0</span></p>
+              <div class="captured-box" id="chess-cap-by-black"></div>
+            </div>
+
+            <div>
+              <p class="panel-section-title">سجل النقلات</p>
+              <div class="chess-moves-log" id="chess-moves-log"></div>
+            </div>
+
+            <div class="chess-btn-stack">
+              <button class="action-btn" id="chess-undo-btn" type="button">تراجع</button>
+              <button class="action-btn" id="chess-flip-btn" type="button">قلب الرقعة</button>
+            </div>
+            <button class="action-btn gold-btn" id="chess-restart-btn" type="button" style="justify-content:center;">مباراة جديدة</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Suit Picker Modal (Crazy 8s) -->
+  <div class="modal-backdrop" id="suit-modal">
+    <div class="modal">
+      <h2>اختر النوع الجديد</h2>
+      <p>لعبت الورقة المجنونة <strong>8</strong> — اختر النوع الذي يجب أن يطابقه الدور القادم.</p>
+      <div class="suit-grid">
+        <button class="suit-choice black" data-suit="S" type="button"><span class="sym">♠</span><span>بستوني</span></button>
+        <button class="suit-choice red" data-suit="H" type="button"><span class="sym">♥</span><span>كبة</span></button>
+        <button class="suit-choice red" data-suit="D" type="button"><span class="sym">♦</span><span>ديناري</span></button>
+        <button class="suit-choice black" data-suit="C" type="button"><span class="sym">♣</span><span>سباتي</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pawn Promotion Modal (Chess) -->
+  <div class="modal-backdrop" id="promo-modal">
+    <div class="modal">
+      <h2>ترقية البيدق</h2>
+      <p>وصل البيدق إلى الصف الأخير — اختر القطعة التي تريد الترقية إليها.</p>
+      <div class="promo-grid" id="promo-grid"></div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal-backdrop" id="result-modal">
+    <div class="modal">
+      <h2 id="result-title">انتهت الجولة!</h2>
+      <p id="result-body"></p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button class="action-btn gold-btn" id="result-next-btn" type="button">جولة جديدة</button>
+        <button class="action-btn" id="result-reset-btn" type="button">تصفير النتيجة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rules-modal">
+    <div class="modal">
+      <h2 id="rules-title">قوانين اللعب</h2>
+      <ul class="rules-list" id="rules-list"></ul>
+      <button class="action-btn gold-btn" id="rules-close-btn" type="button">فهمت</button>
+    </div>
+  </div>
+
+
+  <!-- Online Multiplayer Modal -->
+  <div class="modal-backdrop" id="online-modal">
+    <div class="modal">
+      <h2>اللعب والمشاهدة أونلاين</h2>
+      <p id="online-status-text">أنشئ غرفة لأي لعبة، أو انضم إلى مباراة، أو شاهد غرفة نشطة مباشرة.</p>
+
+      <label class="online-field-label" for="online-game-select">اللعبة</label>
+      <select class="online-input online-select" id="online-game-select">
+        <option value="domino">الدومينو</option>
+        <option value="cards">الورق (8)</option>
+        <option value="chess">الشطرنج</option>
+      </select>
+      <label class="online-field-label" for="online-player-name">اسم العرض</label>
+      <input class="online-input online-name-input" id="online-player-name" type="text" maxlength="24" placeholder="اكتب اسمك داخل صالة الألعاب" autocomplete="nickname">
+
+      <div id="online-disconnected-view">
+        <button class="action-btn gold-btn" id="online-create-btn" type="button" style="width:100%;justify-content:center;margin-bottom:12px;">إنشاء غرفة للعب</button>
+        <div id="online-room-display" style="display:none;margin-bottom:12px;">
+          <div class="online-room-code" id="online-room-code">------</div>
+          <button class="action-btn compact emerald-btn" id="online-copy-btn" type="button">نسخ الكود</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:8px;">
+          <input class="online-input" id="online-join-input" type="text" maxlength="10" placeholder="أدخل كود الغرفة">
+          <button class="action-btn emerald-btn" id="online-join-btn" type="button">انضمام للعب</button>
+        </div>
+        <div class="active-rooms-heading">
+          <strong>الغرف النشطة</strong>
+          <button class="action-btn compact" id="online-refresh-btn" type="button">تحديث</button>
+        </div>
+        <div id="active-rooms-list" class="active-rooms-list">
+          <div class="active-rooms-empty">جارٍ تحميل الغرف النشطة...</div>
+        </div>
+      </div>
+
+      <div id="online-connected-view" style="display:none;margin-top:10px;">
+        <p style="color:#caffea;font-weight:700;" id="online-role-text">متصل بالغرفة!</p>
+        <div class="online-room-code" id="online-connected-code">------</div>
+        <button class="action-btn compact emerald-btn" id="online-copy-connected-btn" type="button">نسخ رمز الغرفة</button>
+        <button class="action-btn" id="online-disconnect-btn" type="button" style="margin-bottom:8px;">مغادرة الغرفة</button>
+      </div>
+
+      <div style="margin-top:14px;">
+        <button class="action-btn" id="online-close-btn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/games/assets/js/games.js"></script>
+</body>
+</html>
