@@ -216,7 +216,6 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     return send(res, error.status || 500, { error: 'STORE_API_ERROR', message: errorMessage(error) });
   }
-};
 """
 path = "/mnt/data/store.js"
 with open(path, "w", encoding="utf-8") as f:
