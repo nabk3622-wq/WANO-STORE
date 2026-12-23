@@ -215,9 +215,3 @@ module.exports = async function handler(req, res) {
     return send(res, 404, { message: 'العملية المطلوبة غير معروفة.' });
   } catch (error) {
     return send(res, error.status || 500, { error: 'STORE_API_ERROR', message: errorMessage(error) });
-  }
-"""
-path = "/mnt/data/store.js"
-with open(path, "w", encoding="utf-8") as f:
-    f.write(content)
-print("Created", path, "with", len(content), "characters")
