@@ -1,4 +1,4 @@
-content = r"""'use strict';
+'use strict';
 const crypto = require('crypto');
 
 const COOKIE = 'wano_session';
